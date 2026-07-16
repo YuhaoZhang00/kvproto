@@ -911,6 +911,13 @@ message Context {
 
     // The cluster id of the request
     uint64 cluster_id = 35;
+
+    // Indicates that the client can apply a size discount reported in
+    // `RUV2.size_discount_percent`. A server that honors this capability should
+    // return undiscounted size statistics and set the response field. The client
+    // must use only the response field, not this request flag, to decide whether
+    // to apply a discount.
+    bool client_applies_ru_discount = 38;
 }
 
 message ResourceControlContext {
@@ -1272,6 +1279,12 @@ message RUV2 {
     uint64 read_rpc_count = 8;
     // Filled by client-go.
     uint64 write_rpc_count = 9;
+    // Percentage of byte-based resource usage that the client should charge. For
+    // example, 50 means charge 50% of the usage derived from the undiscounted
+    // size statistics. Zero means that the client should not apply a discount.
+    // Clients must use this response field, rather than a request capability
+    // flag, to decide whether to apply the discount.
+    uint32 size_discount_percent = 10;
 }
 
 message ExecutorInputs {
